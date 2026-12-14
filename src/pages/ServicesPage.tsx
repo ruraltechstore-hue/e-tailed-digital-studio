@@ -5,8 +5,10 @@ import heroImage from "@/assets/etailed-hero.jpg";
 import { services } from "@/components/etailed/servicesData";
 import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useIsSmallScreen } from "@/hooks/useIsSmallScreen";
 
 export default function ServicesPage() {
+  const isSmallScreen = useIsSmallScreen();
   useEffect(() => {
     document.title = "Services — E-TAILED DIGITAL INDIA";
   }, []);
@@ -108,14 +110,23 @@ export default function ServicesPage() {
       <Nav />
       <main className="bg-background min-h-screen pb-24">
         {/* Hero Section */}
-        <section className="relative w-full min-h-[50vh] pt-32 pb-16 px-4 md:px-8 flex flex-col justify-center items-center overflow-hidden text-center">
-          <div className="absolute inset-0 z-0">
+        <section className="relative w-full min-h-[50vh] pt-32 pb-16 px-4 md:px-8 flex flex-col justify-center items-center overflow-hidden text-center rounded-b-[2rem] md:rounded-b-[3rem] border-b border-border/30 shadow-md">
+          <div className="absolute inset-0 z-0 overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem]">
             <img src={heroImage} alt="Services background" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-black/20" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent pointer-events-none" />
           </div>
 
-          <div className="relative z-10 mx-auto w-full max-w-screen-xl px-5 flex flex-col items-center">
+          <motion.div
+            initial={
+              isSmallScreen ? { opacity: 0, y: 12 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+            }
+            animate={
+              isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+            }
+            transition={{ duration: isSmallScreen ? 0.45 : 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 mx-auto w-full max-w-screen-xl px-5 flex flex-col items-center"
+          >
             <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-white mb-6">
               Our Digital &
               <br />
@@ -125,7 +136,7 @@ export default function ServicesPage() {
               Comprehensive solutions spanning digital marketing, SaaS, logistics, education, and
               career development.
             </p>
-          </div>
+          </motion.div>
         </section>
 
         {/* 3 Compact Vertical Boxes */}
@@ -136,7 +147,9 @@ export default function ServicesPage() {
                 <img
                   src={services[0].image}
                   alt="Logistics"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
               <div className="w-full p-5 sm:p-6 flex flex-col items-center text-center bg-muted/5 flex-grow">
@@ -160,7 +173,9 @@ export default function ServicesPage() {
                 <img
                   src={services[1].image}
                   alt="Education"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
               <div className="w-full p-5 sm:p-6 flex flex-col items-center text-center bg-muted/5 flex-grow">
@@ -184,7 +199,9 @@ export default function ServicesPage() {
                 <img
                   src={services[2].image}
                   alt="Career Services"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
               <div className="w-full p-5 sm:p-6 flex flex-col items-center text-center bg-muted/5 flex-grow">
@@ -210,16 +227,26 @@ export default function ServicesPage() {
           {customServices.map((svc, index) => {
             const isEven = index % 2 === 0;
             return (
-              <div
+              <motion.div
                 key={index}
                 id={services[index].name.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()}
+                initial={
+                  isSmallScreen ? { opacity: 0, y: 12 } : { opacity: 0, y: 24, filter: "blur(8px)" }
+                }
+                whileInView={
+                  isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+                }
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: isSmallScreen ? 0.4 : 0.75, ease: [0.16, 1, 0.3, 1] }}
                 className={`flex flex-col ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"} gap-10 lg:gap-16 items-center bg-muted/5 border border-border/40 rounded-[2.5rem] overflow-hidden p-8 lg:p-12 hover:border-border/80 transition-colors scroll-mt-24`}
               >
                 <div className="w-full lg:w-1/2 aspect-[4/3] rounded-[2rem] overflow-hidden shrink-0">
                   <img
                     src={svc.image}
                     alt={svc.title}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover md:hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <div className="w-full lg:w-1/2 flex flex-col justify-center">
@@ -236,7 +263,7 @@ export default function ServicesPage() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </section>
@@ -253,9 +280,10 @@ export default function ServicesPage() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111329]/80 backdrop-blur-sm overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 8 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="bg-[#1B1D38] border border-white/10 p-6 md:p-8 rounded-3xl shadow-2xl w-full max-w-lg relative text-white my-auto"
             >
               <button
@@ -266,9 +294,6 @@ export default function ServicesPage() {
               </button>
 
               <div className="mb-8 pr-8">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-2">
-                  Inquire about
-                </p>
                 <h2 className="text-2xl md:text-3xl font-bold leading-tight">{selectedService}</h2>
               </div>
 

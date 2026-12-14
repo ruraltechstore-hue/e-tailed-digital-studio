@@ -1,9 +1,12 @@
 import { Reveal } from "./Reveal";
 import { Quote } from "lucide-react";
-
 import { motion } from "framer-motion";
+import { useIsSmallScreen } from "@/hooks/useIsSmallScreen";
 
 export function About() {
+  const isSmallScreen = useIsSmallScreen();
+  const dur = isSmallScreen ? 0.4 : 0.75;
+
   return (
     <section
       id="about"
@@ -19,29 +22,49 @@ export function About() {
               className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]"
             >
               <motion.span
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
+                initial={
+                  isSmallScreen ? { opacity: 0, y: 10 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+                }
+                whileInView={
+                  isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+                }
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: dur, ease: [0.16, 1, 0.3, 1] }}
                 className="inline-block"
               >
                 Ready to
               </motion.span>{" "}
               <motion.span
-                initial={{ opacity: 0, y: -30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+                initial={
+                  isSmallScreen ? { opacity: 0, y: 10 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+                }
+                whileInView={
+                  isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+                }
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{
+                  duration: dur,
+                  delay: isSmallScreen ? 0.04 : 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className="inline-block"
               >
                 Transform
               </motion.span>
               <br />
               <motion.em
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.4 }}
+                initial={
+                  isSmallScreen ? { opacity: 0, y: 10 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+                }
+                whileInView={
+                  isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+                }
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{
+                  duration: isSmallScreen ? 0.45 : 0.85,
+                  delay: isSmallScreen ? 0.08 : 0.16,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className="font-serif font-normal italic text-muted-foreground inline-block mt-2"
               >
                 Your Business?
@@ -109,7 +132,7 @@ export function About() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {/* Testimonial 1 */}
             <Reveal delay={100} className="h-full">
-              <div className="bg-muted/30 border border-border/60 rounded-2xl p-6 md:p-8 flex flex-col h-full shadow-sm">
+              <div className="bg-muted/30 border border-border/60 rounded-2xl p-6 md:p-8 flex flex-col h-full shadow-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-md hover:border-border">
                 <Quote className="w-6 h-6 text-primary/30 mb-4" />
                 <p className="text-sm text-foreground/85 leading-relaxed mb-8 flex-grow italic">
                   “E-Tailed built our Shopify store and ran Google + Meta ads that tripled our
@@ -126,7 +149,7 @@ export function About() {
 
             {/* Testimonial 2 */}
             <Reveal delay={200} className="h-full">
-              <div className="bg-muted/30 border border-border/60 rounded-2xl p-6 md:p-8 flex flex-col h-full shadow-sm">
+              <div className="bg-muted/30 border border-border/60 rounded-2xl p-6 md:p-8 flex flex-col h-full shadow-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-md hover:border-border">
                 <Quote className="w-6 h-6 text-primary/30 mb-4" />
                 <p className="text-sm text-foreground/85 leading-relaxed mb-8 flex-grow italic">
                   “We outsourced our entire social media and lead generation to them. Lead volume
@@ -143,7 +166,7 @@ export function About() {
 
             {/* Testimonial 3 */}
             <Reveal delay={300} className="h-full">
-              <div className="bg-muted/30 border border-border/60 rounded-2xl p-6 md:p-8 flex flex-col h-full shadow-sm">
+              <div className="bg-muted/30 border border-border/60 rounded-2xl p-6 md:p-8 flex flex-col h-full shadow-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-md hover:border-border">
                 <Quote className="w-6 h-6 text-primary/30 mb-4" />
                 <p className="text-sm text-foreground/85 leading-relaxed mb-8 flex-grow italic">
                   “They developed and deployed our custom CRM SaaS in 6 weeks. Clean UI, solid

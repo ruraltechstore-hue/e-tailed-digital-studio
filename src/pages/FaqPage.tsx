@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Nav } from "@/components/etailed/Nav";
 import { Footer } from "@/components/etailed/Footer";
 import { Phone, Mail } from "lucide-react";
+import { motion } from "framer-motion";
+import { useIsSmallScreen } from "@/hooks/useIsSmallScreen";
 import {
   Accordion,
   AccordionContent,
@@ -45,6 +47,7 @@ const faqs = [
 ];
 
 export default function FaqPage() {
+  const isSmallScreen = useIsSmallScreen();
   useEffect(() => {
     document.title = "FAQ — E-TAILED DIGITAL INDIA";
   }, []);
@@ -54,13 +57,22 @@ export default function FaqPage() {
       <Nav />
       <main className="pt-32 md:pt-40 pb-24 bg-background min-h-[85vh]">
         <div className="mx-auto max-w-screen-xl px-5 sm:px-8 lg:px-12">
-          <div className="mb-12 md:mb-16">
+          <motion.div
+            initial={
+              isSmallScreen ? { opacity: 0, y: 12 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+            }
+            animate={
+              isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+            }
+            transition={{ duration: isSmallScreen ? 0.45 : 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-12 md:mb-16"
+          >
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
               Frequently Asked
               <br />
               <em className="font-serif font-normal italic text-primary">Questions</em>
             </h1>
-          </div>
+          </motion.div>
 
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start">
             {/* Left Side: Assistance Box */}

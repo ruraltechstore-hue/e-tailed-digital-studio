@@ -108,10 +108,10 @@ export default function RefundPolicyPage() {
                 <p>
                   <strong className="text-white/90">Email:</strong>{" "}
                   <a
-                    href="mailto:etaileddigitalservicespvtltd@gmail.com"
+                    href="mailto:support@e-tailedindia.com"
                     className="text-primary hover:underline"
                   >
-                    etaileddigitalservicespvtltd@gmail.com
+                    support@e-tailedindia.com
                   </a>
                 </p>
                 <p>

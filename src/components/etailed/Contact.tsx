@@ -43,9 +43,6 @@ export function Contact() {
         {/* Left Side: Header Content */}
         <div className="flex flex-col text-left w-full mt-4 lg:mt-12">
           <Reveal>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-6">
-              Get in touch
-            </p>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-8 leading-[1.1]">
               Want to get in touch?
             </h1>

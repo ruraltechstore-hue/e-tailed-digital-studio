@@ -1,6 +1,6 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.jpg";
 
@@ -12,97 +12,227 @@ const links = [
   { to: "/faq" as const, label: "FAQ" },
   { to: "/contact" as const, label: "Contact" },
 ];
+
+const mobileLinks = [{ to: "/" as const, label: "Home" }, ...links];
+
+function isOverDarkSection(pathname: string, scrollY: number, viewportHeight: number): boolean {
+  if (pathname === "/contact") return true;
+  if (pathname === "/") return scrollY < viewportHeight * 0.9;
+  if (pathname === "/partner") return scrollY < viewportHeight * 0.72;
+  if (pathname === "/services") return scrollY < viewportHeight * 0.42;
+  if (pathname === "/careers") return scrollY < viewportHeight * 0.36;
+  return false;
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(() =>
+    typeof window !== "undefined"
+      ? isOverDarkSection(window.location.pathname, window.scrollY, window.innerHeight)
+      : false,
+  );
+  const [dockHovered, setDockHovered] = useState(false);
+  const { pathname } = useLocation();
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const y = window.scrollY;
+      setScrolled(y > 48);
+      setOverDark(isOverDarkSection(pathname, y, window.innerHeight));
+    };
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [pathname]);
+
   const close = () => setOpen(false);
+  const isCollapsed = scrolled && !dockHovered && !open;
+  const activeLabel = links.find((l) => l.to === pathname)?.label ?? "Explore";
+
   return (
-    <header className="fixed inset-x-4 md:inset-x-8 top-4 z-40 rounded-full border border-border/60 bg-background/80 backdrop-blur-xl max-w-6xl mx-auto shadow-sm">
-      <div className="mx-auto flex h-14 md:h-16 items-center justify-between px-5 sm:px-8 lg:px-10">
-        <Link
-          to="/"
-          onClick={close}
-          className="z-50 flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mr-auto"
+    <>
+      <header
+        onMouseEnter={() => setDockHovered(true)}
+        onMouseLeave={() => setDockHovered(false)}
+        onFocus={() => setDockHovered(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) {
+            setDockHovered(false);
+          }
+        }}
+        className={`${
+          overDark && !open ? "apple-glass-dark" : "apple-glass-light"
+        } fixed top-4 right-4 md:right-auto md:left-1/2 md:-translate-x-1/2 z-50 w-fit rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isCollapsed ? "md:px-1.5" : ""
+        }`}
+      >
+        <div
+          className={`flex h-11 w-11 md:w-auto md:h-14 items-center justify-center md:px-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isCollapsed ? "md:gap-2" : "md:gap-5"
+          }`}
         >
-          <img
-            src={logo}
-            alt="E-Tailed Digital India Logo"
-            className="w-8 h-8 rounded-md object-contain shrink-0 shadow-md"
-          />
-          <span className="text-sm font-semibold uppercase tracking-[.18em] whitespace-nowrap drop-shadow-md">
-            E-TAILED Digital India
-          </span>
-        </Link>
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-6 lg:gap-9 md:flex mr-6 lg:mr-8"
-        >
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                `nav-link text-[12px] lg:text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors ${
-                  isActive ? "text-foreground font-semibold" : "text-muted-foreground"
-                }`
-              }
+          <Link
+            to="/"
+            onClick={close}
+            aria-label="E-TAILED Digital India Home"
+            className="hidden md:flex z-50 items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <img
+              src={logo}
+              alt="E-Tailed Digital India Logo"
+              className={`w-8 h-8 rounded-full object-contain shrink-0 shadow-sm ring-1 ${
+                overDark ? "ring-white/30" : "ring-black/10"
+              }`}
+            />
+          </Link>
+
+          {/* Compact Apple Dock indicator shown when collapsed on scroll */}
+          <div
+            aria-hidden={!isCollapsed}
+            className={`hidden md:grid transition-[grid-template-columns,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isCollapsed
+                ? "grid-cols-[1fr] opacity-100"
+                : "grid-cols-[0fr] opacity-0 pointer-events-none"
+            }`}
+          >
+            <div className="overflow-hidden flex items-center gap-2 pr-1">
+              <span
+                className={`text-xs font-semibold tracking-wide whitespace-nowrap pl-1 ${
+                  overDark ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" : "text-[#111329]"
+                }`}
+              >
+                {activeLabel}
+              </span>
+              <span className="flex items-center gap-0.5 pl-0.5 pr-1" aria-hidden="true">
+                <span
+                  className={`size-1 rounded-full ${overDark ? "bg-white/55" : "bg-[#111329]/45"}`}
+                />
+                <span
+                  className={`size-1 rounded-full ${overDark ? "bg-white/85" : "bg-[#111329]/75"}`}
+                />
+                <span
+                  className={`size-1 rounded-full ${overDark ? "bg-white/55" : "bg-[#111329]/45"}`}
+                />
+              </span>
+            </div>
+          </div>
+
+          {/* Full desktop navigation links */}
+          <nav
+            aria-label="Primary navigation"
+            className={`hidden md:grid transition-[grid-template-columns,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isCollapsed
+                ? "grid-cols-[0fr] opacity-0 pointer-events-none"
+                : "grid-cols-[1fr] opacity-100"
+            }`}
+          >
+            <div className="overflow-hidden flex items-center gap-1 lg:gap-1.5">
+              {links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  tabIndex={isCollapsed ? -1 : 0}
+                  className={({ isActive }) =>
+                    `text-[12px] lg:text-[13px] font-medium tracking-wide whitespace-nowrap rounded-full px-3 py-1.5 transition-all duration-200 ${
+                      overDark
+                        ? isActive
+                          ? "bg-white/20 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+                          : "text-white/90 hover:text-white hover:bg-white/12 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                        : isActive
+                          ? "bg-[#111329]/10 text-[#111329] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
+                          : "text-[#111329]/85 hover:text-[#111329] hover:bg-[#111329]/[0.06]"
+                    }`
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+
+          <div className="flex items-center gap-2 z-50 shrink-0">
+            <div
+              className={`hidden md:grid transition-[grid-template-columns,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isCollapsed
+                  ? "grid-cols-[0fr] opacity-0 pointer-events-none"
+                  : "grid-cols-[1fr] opacity-100"
+              }`}
             >
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
+              <div className="overflow-hidden">
+                <a
+                  href="https://wa.me/919392898733"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isCollapsed ? -1 : 0}
+                  className={`inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[.12em] whitespace-nowrap shadow-sm transition-all hover:scale-[1.03] active:scale-95 ${
+                    overDark
+                      ? "bg-white/90 hover:bg-white text-[#111329]"
+                      : "bg-[#111329] hover:bg-[#1b1d38] text-white"
+                  }`}
+                >
+                  Let's Talk
+                </a>
+              </div>
+            </div>
 
-        <div className="flex items-center gap-2 md:gap-4 z-50">
-          <a
-            href="https://wa.me/919392898733"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center justify-center bg-[#1B1D38]/80 backdrop-blur-md border border-white/10 shadow-[0_4px_10px_rgba(0,0,0,0.1)] hover:bg-[#111329]/95 text-white hover:text-white rounded-full px-5 py-2 md:px-6 md:py-2.5 text-[10px] md:text-[11px] font-bold uppercase tracking-[.15em] transition-all hover:scale-105 active:scale-95 group"
-          >
-            Let's Talk
-          </a>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            {open ? <X /> : <Menu />}
-          </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`md:hidden h-11 w-11 rounded-full ${
+                overDark && !open
+                  ? "text-white hover:bg-white/15"
+                  : "text-[#111329] hover:bg-black/5"
+              }`}
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </Button>
+          </div>
         </div>
-      </div>
+      </header>
+
       <div
         id="mobile-menu"
-        className={`fixed inset-0 z-40 flex min-h-dvh flex-col justify-center bg-background px-6 transition-transform duration-500 md:hidden ${open ? "translate-y-0" : "-translate-y-full"}`}
+        className={`fixed inset-0 z-40 flex min-h-dvh flex-col justify-center overflow-y-auto bg-background px-6 py-16 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
+          open
+            ? "visible opacity-100 translate-y-0 pointer-events-auto"
+            : "invisible opacity-0 -translate-y-4 pointer-events-none"
+        }`}
         aria-hidden={!open}
       >
-        <nav aria-label="Mobile navigation" className="space-y-3">
-          {links.map((link, index) => (
+        <nav aria-label="Mobile navigation" className="space-y-2">
+          {mobileLinks.map((link, index) => (
             <Link
               key={link.to}
               to={link.to}
               onClick={close}
               tabIndex={open ? 0 : -1}
-              className="block border-b border-border py-4 font-serif text-5xl italic"
-              style={{ transitionDelay: `${index * 50}ms` }}
+              className="block border-b border-border py-3.5 font-serif text-4xl sm:text-5xl italic"
+              style={{ transitionDelay: `${index * 30}ms` }}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <a href="mailto:hello@etailed.in" className="mt-12 text-sm text-primary">
-          hello@etailed.in
+        <a href="mailto:support@e-tailedindia.com" className="mt-12 text-sm text-primary">
+          support@e-tailedindia.com
         </a>
       </div>
-    </header>
+    </>
   );
 }

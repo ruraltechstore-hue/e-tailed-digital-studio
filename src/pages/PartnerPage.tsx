@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import heroImage from "@/assets/etailed-hero.jpg";
+import { useIsSmallScreen } from "@/hooks/useIsSmallScreen";
 
 function ExpandableBox({
   title,
@@ -40,7 +41,7 @@ function ExpandableBox({
         className="w-full flex items-center justify-between text-left gap-4"
       >
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-primary/10 rounded-xl text-primary shrink-0">
+          <div className="text-primary shrink-0">
             <Icon className="w-5 h-5" />
           </div>
           <h3 className="text-lg md:text-xl font-bold">{title}</h3>
@@ -62,7 +63,7 @@ function ExpandableBox({
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="pl-16 pr-4">
+            <div className="pl-9 pr-4">
               <div className="h-[1px] w-full bg-border/50 mb-5" />
               <p className="text-muted-foreground leading-relaxed text-sm md:text-base">{desc}</p>
             </div>
@@ -74,6 +75,7 @@ function ExpandableBox({
 }
 
 export default function PartnerPage() {
+  const isSmallScreen = useIsSmallScreen();
   useEffect(() => {
     document.title = "Partner With Us — E-TAILED DIGITAL INDIA";
   }, []);
@@ -251,9 +253,9 @@ export default function PartnerPage() {
       <Nav />
       <main className="bg-background min-h-screen">
         {/* Hero Section */}
-        <section className="relative w-full min-h-[80vh] pt-32 pb-16 px-5 sm:px-8 lg:px-12 flex items-center overflow-hidden bg-[#111329]">
+        <section className="relative w-full min-h-[80vh] pt-32 pb-16 px-5 sm:px-8 lg:px-12 flex items-center overflow-hidden bg-[#111329] rounded-b-[2rem] md:rounded-b-[3rem] border-b border-border/30 shadow-md">
           {/* Faded Background */}
-          <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 z-0 overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem]">
             <img
               src={heroImage}
               alt="Partner background"
@@ -265,7 +267,16 @@ export default function PartnerPage() {
 
           <div className="relative z-10 mx-auto w-full max-w-screen-xl grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-12 items-center">
             {/* Left Side: Heading */}
-            <div className="flex flex-col items-start text-left max-w-xl">
+            <motion.div
+              initial={
+                isSmallScreen ? { opacity: 0, y: 12 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+              }
+              animate={
+                isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+              }
+              transition={{ duration: isSmallScreen ? 0.45 : 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-start text-left max-w-xl"
+            >
               <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-white mb-6">
                 Partner
                 <br />
@@ -281,18 +292,28 @@ export default function PartnerPage() {
               >
                 Book a Partnership Call
               </button>
-            </div>
+            </motion.div>
 
             {/* Right Side: 4 Animated Boxes */}
             <div className="flex flex-col gap-4">
               {benefits.map((benefit, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, x: 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={
+                    isSmallScreen
+                      ? { opacity: 0, y: 10 }
+                      : { opacity: 0, y: 18, filter: "blur(6px)" }
+                  }
+                  whileInView={
+                    isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+                  }
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.15 }}
-                  className="bg-white/10 border border-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 flex flex-col justify-center hover:border-primary/50 transition-colors shadow-lg"
+                  transition={{
+                    duration: isSmallScreen ? 0.4 : 0.65,
+                    delay: isSmallScreen ? index * 0.04 : 0.1 + index * 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="bg-white/10 border border-white/10 md:backdrop-blur-sm rounded-2xl p-6 md:p-8 flex flex-col justify-center hover:border-primary/50 transition-all duration-300 shadow-lg"
                 >
                   <h3 className="text-white text-lg md:text-xl font-bold mb-2">{benefit.title}</h3>
                   <p className="text-white/70 text-sm md:text-base leading-relaxed">
@@ -320,7 +341,7 @@ export default function PartnerPage() {
             {models.map((model, index) => (
               <div
                 key={index}
-                className="relative bg-background border border-border/60 rounded-3xl p-8 lg:p-10 flex flex-col hover:border-primary/50 transition-colors shadow-sm"
+                className="relative bg-background border border-border/60 rounded-3xl p-8 lg:p-10 flex flex-col hover:border-primary/50 hover:-translate-y-1 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-sm hover:shadow-lg"
               >
                 {model.popular && (
                   <div className="absolute top-0 right-8 -translate-y-1/2 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full shadow-md">
@@ -396,11 +417,11 @@ export default function PartnerPage() {
                   return (
                     <div key={index} className="flex items-stretch gap-6 group">
                       <div className="flex flex-col items-center">
-                        <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-primary shrink-0 transition-colors group-hover:bg-primary group-hover:text-black">
+                        <div className="w-8 h-8 flex items-center justify-center text-primary shrink-0 mt-1">
                           <Icon className="w-6 h-6" />
                         </div>
                         {index !== steps.length - 1 && (
-                          <div className="w-[2px] flex-grow bg-white/10 mt-6" />
+                          <div className="w-[2px] flex-grow bg-white/10 mt-4" />
                         )}
                       </div>
                       <div className="pb-8 pt-1">
@@ -465,9 +486,10 @@ export default function PartnerPage() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111329]/80 backdrop-blur-sm overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 8 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="bg-transparent backdrop-blur-2xl border border-white/20 p-6 md:p-8 rounded-3xl shadow-[0_0_40px_rgba(0,0,0,0.5)] w-full max-w-lg relative text-white my-auto"
             >
               <button
@@ -478,9 +500,6 @@ export default function PartnerPage() {
               </button>
 
               <div className="mb-8 pr-8">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-2">
-                  Inquire about
-                </p>
                 <h2 className="text-2xl md:text-3xl font-bold leading-tight">{selectedModel}</h2>
               </div>
 

@@ -4,6 +4,7 @@ import { Footer } from "@/components/etailed/Footer";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import careersImage from "@/assets/careers-hero.jpg";
 import { motion, AnimatePresence } from "framer-motion";
+import { useIsSmallScreen } from "@/hooks/useIsSmallScreen";
 
 function JobBox({
   title,
@@ -64,6 +65,7 @@ function JobBox({
 }
 
 export default function CareersPage() {
+  const isSmallScreen = useIsSmallScreen();
   const [selectedJob, setSelectedJob] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
@@ -128,8 +130,8 @@ export default function CareersPage() {
       <Nav />
       <main className="bg-background min-h-screen pb-24">
         {/* Header with Background Image */}
-        <section className="relative w-full min-h-[45vh] pt-32 pb-16 px-4 md:px-8 flex flex-col justify-center items-center overflow-hidden">
-          <div className="absolute inset-0 z-0">
+        <section className="relative w-full min-h-[45vh] pt-32 pb-16 px-4 md:px-8 flex flex-col justify-center items-center overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem] border-b border-border/30 shadow-md">
+          <div className="absolute inset-0 z-0 overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem]">
             <img
               src={careersImage}
               alt="Careers background"
@@ -139,13 +141,22 @@ export default function CareersPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent pointer-events-none" />
           </div>
 
-          <div className="relative z-10 mx-auto w-full max-w-screen-xl px-5 text-center">
+          <motion.div
+            initial={
+              isSmallScreen ? { opacity: 0, y: 12 } : { opacity: 0, y: 18, filter: "blur(8px)" }
+            }
+            animate={
+              isSmallScreen ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }
+            }
+            transition={{ duration: isSmallScreen ? 0.45 : 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 mx-auto w-full max-w-screen-xl px-5 text-center"
+          >
             <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-white mb-4">
               Want to Be a
               <br />
               <em className="font-serif font-normal italic text-primary">Part of Us?</em>
             </h1>
-          </div>
+          </motion.div>
         </section>
 
         {/* Job Listings */}
@@ -169,9 +180,10 @@ export default function CareersPage() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111329]/80 backdrop-blur-sm overflow-y-auto"
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 8 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="bg-transparent backdrop-blur-2xl border border-white/20 p-6 md:p-8 rounded-3xl shadow-[0_0_40px_rgba(0,0,0,0.5)] w-full max-w-lg relative text-white my-auto"
             >
               <button
@@ -182,9 +194,6 @@ export default function CareersPage() {
               </button>
 
               <div className="mb-8 pr-8">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-2">
-                  Apply for
-                </p>
                 <h2 className="text-2xl md:text-3xl font-bold leading-tight">{selectedJob}</h2>
               </div>
 

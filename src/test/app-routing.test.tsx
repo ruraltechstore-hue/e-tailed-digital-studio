@@ -5,7 +5,7 @@ import App from "@/App";
 
 describe("App routing", () => {
   const routes = [
-    { path: "/", expectedText: "E-TAILED Digital India" },
+    { path: "/", expectedText: "Etailed Digital India" },
     { path: "/services", expectedText: "Professional Ecosystem" },
     { path: "/about", expectedText: "About" },
     { path: "/partner", expectedText: "Partner With Us" },
